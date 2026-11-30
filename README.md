@@ -1,32 +1,90 @@
-# sendmcp
+<p align="center">
+  <a href="https://sendmcp.dev">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
+      <img src=".github/logo-light.svg" alt="sendmcp" height="64">
+    </picture>
+  </a>
+</p>
 
-**Free email for all your projects. Open source, on your own Cloudflare.**
+<h3 align="center">Free email for all your projects. Open source, on your own Cloudflare.</h3>
 
-Every domain you own, one Worker, nothing extra to pay, and your agent runs it over MCP.
-sendmcp is a self-hosted Resend alternative: it speaks the Resend API, so an app that already uses the Resend SDK only needs a new base URL.
+<p align="center">
+  A self-hosted Resend alternative: an email API and MCP server for unlimited domains,<br>
+  running as one Cloudflare Worker that your agent can set up and operate.
+</p>
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/agentfirsthq/sendmcp)
+<p align="center">
+  <a href="https://github.com/agentfirsthq/sendmcp/actions/workflows/ci.yml"><img src="https://github.com/agentfirsthq/sendmcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/agentfirsthq/sendmcp/releases"><img src="https://img.shields.io/github/v/release/agentfirsthq/sendmcp?color=ff5a4e" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/agentfirsthq/sendmcp?color=111111" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/API-Resend--compatible-111111" alt="Resend-compatible API">
+  <img src="https://img.shields.io/badge/MCP-31%20tools-111111" alt="MCP server with 31 tools">
+</p>
 
-Site and guides: [sendmcp.dev](https://sendmcp.dev).
+<p align="center">
+  <a href="https://sendmcp.dev"><b>Website</b></a> ·
+  <a href="#deploy"><b>Deploy</b></a> ·
+  <a href="#use-the-api"><b>API</b></a> ·
+  <a href="#use-it-from-your-agent"><b>MCP</b></a> ·
+  <a href="https://sendmcp.dev/blog"><b>Guides</b></a> ·
+  <a href="https://github.com/agentfirsthq/sendmcp/releases"><b>Releases</b></a>
+</p>
 
-![sendmcp dashboard: sent emails, a domain with its DNS and inbound setup, connected agents, API keys](.github/demo.gif)
+<p align="center">
+  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/agentfirsthq/sendmcp"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare"></a>
+</p>
 
-## Why
+<p align="center">
+  <img src=".github/demo.gif" alt="sendmcp dashboard: sent emails, a domain with its DNS and inbound setup, connected agents, API keys" width="900">
+</p>
+
+## Why sendmcp
 
 Resend's free plan stops at 3 domains, and the fourth project costs $20 a month even if it sends ten
 emails. sendmcp runs in your Cloudflare account instead, so every side project gets email from its own
-domain:
+domain, and an app that already uses the Resend SDK only needs a new base URL.
 
 - **Unlimited domains and projects** from one deploy.
 - **Resend-compatible API**: same paths, error names and `re_` keys. Keep your code.
 - **Your agent runs it**: Claude Code, Cursor or Codex sends and reads email, creates keys, webhooks and
-  templates and checks delivery over MCP. Domains are added in the dashboard or with `POST /domains`,
-  and Cloudflare writes the DNS records.
+  templates and checks delivery over MCP.
 - **Your data stays in your account**: D1 for metadata, R2 for bodies, Cloudflare Access for the
   dashboard. No passwords, no third-party service.
 
+## Features
+
+|                     |                                                                                         |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| **Sending**         | single and batch sends (up to 100), scheduled sends, cancel, idempotency keys, test keys |
+| **Domains**         | add in the dashboard or with `POST /domains`; Cloudflare writes DKIM, SPF and DMARC      |
+| **Inbound mail**    | receiving addresses per domain, delivered to your webhooks as `email.received`          |
+| **Webhooks**        | Resend's event names, Svix-style signatures, replay                                      |
+| **Templates**       | drafts, publish, `{{{VARIABLES}}}`                                                       |
+| **Deliverability**  | bounce and complaint suppressions, delivery events, a daily limit per project           |
+| **Observability**   | request logs, email history, setup checks with a link to fix each problem               |
+| **Dashboard**       | every setting has a page, behind Cloudflare Access                                      |
+| **MCP server**      | 31 tools over OAuth, each running the same route as the dashboard                       |
+
 Transactional email only (sign-up, magic links, receipts, alerts). No marketing or bulk mail: Cloudflare
 Email Sending does not allow it.
+
+## How it works
+
+```mermaid
+flowchart LR
+  app["Your app<br>(Resend SDK)"] -->|REST API| worker
+  agent["Your agent<br>(Claude Code, Cursor, Codex)"] -->|MCP over OAuth| worker
+  you["You"] -->|Dashboard behind Access| worker
+  subgraph cf["Your Cloudflare account"]
+    worker["sendmcp Worker"]
+    worker --> d1[("D1<br>metadata")]
+    worker --> r2[("R2<br>bodies")]
+    worker --> send["Email Sending"]
+    routing["Email Routing"] -->|inbound| worker
+    send -->|delivery events| queue["Queues"] --> worker
+  end
+```
 
 ## Before you deploy
 
@@ -45,7 +103,7 @@ No secrets and no API token: the one value you paste is the ID of an OAuth clien
    ([docs](https://developers.cloudflare.com/fundamentals/oauth/create-an-oauth-client/)).
    - Type: public client, Authorization Code with PKCE (no secret).
    - Redirect URI: `https://sendmcp.<your-subdomain>.workers.dev/oauth/cloudflare/callback`.
-   - Scopes: the ones in `CF_OAUTH_SCOPES` in [`wrangler.jsonc`](wrangler.jsonc), listed in the table below.
+   - Scopes: the ones in `CF_OAUTH_SCOPES` in [`wrangler.jsonc`](wrangler.jsonc), listed below.
 3. In the repo copy from step 1, put the client ID in `CF_OAUTH_CLIENT_ID` in `wrangler.jsonc` and
    commit. Workers Builds redeploys the Worker.
 4. Open the Worker URL (`https://sendmcp.<your-subdomain>.workers.dev`) and click **Sign in with
@@ -58,7 +116,8 @@ No secrets and no API token: the one value you paste is the ID of an OAuth clien
 The first sign-in has to use the workers.dev URL: that is how sendmcp proves the account owns it.
 Revoke sendmcp any time in your Cloudflare profile under OAuth authorizations, then sign in again.
 
-What the sign-in grants, and why:
+<details>
+<summary><b>What the sign-in grants, and why</b></summary>
 
 | Permission                       | Used for                              |
 | -------------------------------- | ------------------------------------- |
@@ -77,7 +136,12 @@ What the sign-in grants, and why:
 Prefer a hand-made API token? Set it with `wrangler secret put CLOUDFLARE_API_TOKEN` (same
 permissions, plus `CLOUDFLARE_ACCOUNT_ID` if it sees several accounts). It overrides the sign-in token.
 
-### Deploy from a clone
+</details>
+
+<details>
+<summary><b>Deploy from a clone</b></summary>
+
+Set `CF_OAUTH_CLIENT_ID` in `wrangler.jsonc` first (step 2 above).
 
 ```bash
 pnpm install
@@ -87,8 +151,10 @@ pnpm install
 pnpm build && pnpm run deploy
 ```
 
-Set `CF_OAUTH_CLIENT_ID` in `wrangler.jsonc` first (step 2 above). `pnpm run deploy` applies the D1 migrations, then runs `wrangler deploy`. Use `pnpm run deploy`, not
+`pnpm run deploy` applies the D1 migrations, then runs `wrangler deploy`. Use `pnpm run deploy`, not
 `pnpm deploy`, which is a different pnpm command.
+
+</details>
 
 ## Use the API
 
@@ -99,7 +165,21 @@ RESEND_BASE_URL=https://sendmcp.<your-subdomain>.workers.dev
 RESEND_API_KEY=re_...
 ```
 
-The Python SDK reads `RESEND_API_URL` instead. A `test` key (`re_test_...`) accepts sends and never delivers them.
+```ts
+import { Resend } from 'resend';
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+await resend.emails.send({
+  from: 'hello@yourdomain.com',
+  to: 'you@example.com',
+  subject: 'It works',
+  html: '<p>Sent through sendmcp.</p>',
+});
+```
+
+The Python SDK reads `RESEND_API_URL` instead. A `test` key (`re_test_...`) accepts sends and never
+delivers them.
 
 | Area | Same as Resend | Different or missing |
 | --- | --- | --- |
@@ -112,14 +192,19 @@ The Python SDK reads `RESEND_API_URL` instead. A `test` key (`re_test_...`) acce
 | Marketing | | `/broadcasts`, `/audiences`, `/contacts` return 501 |
 
 Errors use Resend's shape: `{ "statusCode": 403, "name": "invalid_api_key", "message": "..." }`.
-Inbound mail lands on the domain's receiving addresses and is delivered to your webhooks as `email.received`.
 
 ## Use it from your agent
 
 Add `https://sendmcp.<your-subdomain>.workers.dev/mcp` to Claude, Cursor, ChatGPT or Codex as a remote MCP
-server and approve access once in the browser (OAuth). The server has 31 tools: projects, domains and
-tracking, API keys, sending and reading emails, inbound mail, webhooks with replay, templates, suppressions,
-request logs, the daily quota and the setup checks. Each tool runs the same route as the dashboard.
+server and approve access once in the browser (OAuth). In Claude Code:
+
+```bash
+claude mcp add --transport http sendmcp https://sendmcp.<your-subdomain>.workers.dev/mcp
+```
+
+The server has 31 tools: projects, domains and tracking, API keys, sending and reading emails, inbound
+mail, webhooks with replay, templates, suppressions, request logs, the daily quota and the setup checks.
+Each tool runs the same route as the dashboard.
 
 ## Update
 
@@ -128,6 +213,8 @@ of the repo, so pull the new release into it (or merge the upstream tag) and Wor
 Migrations run as part of the deploy.
 
 ## Develop
+
+Requires Node 24+ and pnpm.
 
 ```bash
 pnpm install
@@ -149,8 +236,8 @@ pnpm -C apps/worker db:migrate && pnpm -C apps/worker dev
 VITE_DATA=live pnpm dev
 ```
 
-Without `VITE_DATA=live` the dev server runs on mock data; production builds always use the Worker API. If the Worker is not on port 8787, set
-`WORKER_URL=http://localhost:<port>`.
+Without `VITE_DATA=live` the dev server runs on mock data; production builds always use the Worker API.
+If the Worker is not on port 8787, set `WORKER_URL=http://localhost:<port>`.
 
 ```bash
 pnpm check
@@ -158,16 +245,24 @@ pnpm check
 
 `pnpm check` runs Biome, the TypeScript checks and the Worker tests.
 
-| Path          | What                                                         |
-| ------------- | ------------------------------------------------------------ |
-| `apps/worker` | the Worker: Hono, D1 migrations, Access, public API, MCP server |
-| `apps/web`    | the dashboard SPA (React, Vite), served by the Worker at `/app` |
+| Path             | What                                                                        |
+| ---------------- | --------------------------------------------------------------------------- |
+| `apps/worker`    | the Worker: Hono, D1 migrations, Access, public API, MCP server             |
+| `apps/web`       | the dashboard SPA (React, Vite), served by the Worker at `/app`             |
 | `wrangler.jsonc` | Worker config, at the root so the Deploy button builds the whole workspace |
 
-## More from agentfirsthq
+## Contributing
 
-sendmcp is built by [agentfirsthq](https://agentfirsthq.com): tools that your agent can set up and run.
+Bug reports and pull requests are welcome. Open an [issue](https://github.com/agentfirsthq/sendmcp/issues)
+first for anything larger than a fix, and run `pnpm check` before you push.
+
+## Security
+
+Please report vulnerabilities privately through
+[GitHub security advisories](https://github.com/agentfirsthq/sendmcp/security/advisories/new), not in a
+public issue.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Built by [agentfirsthq](https://agentfirsthq.com): tools that your agent can set up and
+run.
