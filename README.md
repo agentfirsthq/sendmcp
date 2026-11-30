@@ -3,7 +3,7 @@
 **Free email for all your projects. Open source, on your own Cloudflare.**
 
 Every domain you own, one Worker, nothing extra to pay, and your agent runs it over MCP.
-sendmcp speaks the Resend API, so an app that already uses the Resend SDK only needs a new base URL.
+sendmcp is a self-hosted Resend alternative: it speaks the Resend API, so an app that already uses the Resend SDK only needs a new base URL.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/agentfirsthq/sendmcp)
 
