@@ -9,6 +9,8 @@ sendmcp speaks the Resend API, so an app that already uses the Resend SDK only n
 
 Site and guides: [sendmcp.dev](https://sendmcp.dev).
 
+![sendmcp dashboard: sent emails, a domain with its DNS and inbound setup, connected agents, API keys](.github/demo.gif)
+
 ## Why
 
 Resend's free plan stops at 3 domains, and the fourth project costs $20 a month even if it sends ten
