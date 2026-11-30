@@ -1,0 +1,25 @@
+{
+  "name": "sendmcp",
+  "description": "Free, open source email API and MCP server on your own Cloudflare. Resend-compatible, unlimited domains.",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.14.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @sendmcp/web dev",
+    "build": "pnpm --filter @sendmcp/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "check": "biome check . && pnpm typecheck && pnpm -r test",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.8",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.166.0"
+  }
+}

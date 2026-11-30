@@ -1,0 +1,5 @@
+# Lets `wrangler dev` on localhost skip Cloudflare Access. No effect on any other host.
+LOCAL_DEV=1
+# Optional locally: an API token instead of "Sign in with Cloudflare" (Zone Read, DNS Edit,
+# Email Routing Edit, Email Sending Edit, Access: Apps and Policies Edit, Access: Organizations Read).
+CLOUDFLARE_API_TOKEN=

@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sendmcp",
+  "main": "apps/worker/src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // Lives at the repo root so the Deploy button can build the whole pnpm workspace.
+  // The dashboard SPA (apps/web) is built into apps/web/dist and served under /app.
+  // The Worker runs first on /app/* so Cloudflare Access is checked before any asset is returned.
+  "assets": {
+    "directory": "apps/web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": ["/app", "/app/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sendmcp",
+      // The Deploy button provisions the real database; locally any id works.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "apps/worker/migrations"
+    }
+  ],
+  "send_email": [{ "name": "EMAIL" }],
+  "r2_buckets": [{ "binding": "BLOBS", "bucket_name": "sendmcp-blobs" }],
+  // Scheduled emails go out within a minute of their time.
+  "triggers": { "crons": ["* * * * *"] },
+  "queues": {
+    "producers": [{ "binding": "EVENTS", "queue": "sendmcp-events" }],
+    "consumers": [{ "queue": "sendmcp-events", "max_retries": 5 }]
+  },
+  "vars": {
+    "VERSION": "0.0.0-dev",
+    "REPO": "agentfirsthq/sendmcp",
+    // "Sign in with Cloudflare": a public PKCE client, so nothing here is secret.
+    "CF_OAUTH_CLIENT_ID": "a30bc95eee325b61fed57ca6e6f90146",
+    // Space-separated, as registered on the client. offline_access returns a refresh token.
+    "CF_OAUTH_SCOPES": "user-details.read account-settings.read workers-scripts.metadata_read access-app.write access-policy.write access-acct.read zone.read dns.write email-sending.write email-routing-rule.write email-routing-address.write queues.write zone-settings.write offline_access",
+    // The client has a fixed redirect list, so every install goes through one relay page that forwards
+    // the code to its workers.dev origin. Empty: this Worker's own /oauth/cloudflare/callback, for an
+    // OAuth client of your own registered with that URL.
+    "CF_OAUTH_REDIRECT": "https://sendmcp.dev/oauth/callback"
+  }
+}
