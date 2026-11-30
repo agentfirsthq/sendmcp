@@ -1,8 +1,8 @@
 <p align="center">
   <a href="https://sendmcp.dev">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
-      <img src=".github/logo-light.svg" alt="sendmcp" height="64">
+      <source media="(prefers-color-scheme: dark)" srcset=".github/wordmark-dark.svg">
+      <img src=".github/wordmark-light.svg" alt="sendmcp" height="64">
     </picture>
   </a>
 </p>
