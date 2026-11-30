@@ -35,17 +35,24 @@ Email Sending does not allow it.
    team name. The free plan is enough; Cloudflare asks for payment details even on Free.
 3. **Email Sending turned on** for the account (Email Service in the dashboard).
 
-No secrets, no API token, no email to type in.
+No secrets and no API token: the one value you paste is the ID of an OAuth client you create yourself.
 
 ## Deploy
 
 1. Click **Deploy to Cloudflare** above. Cloudflare copies the repo into your GitHub account and
    creates the D1 database, R2 bucket and queue. It asks for nothing else.
-2. Open the Worker URL (`https://sendmcp.<your-subdomain>.workers.dev`) and click **Sign in with
+2. Create an OAuth client in your Cloudflare account: **Manage Account → OAuth clients → Create**
+   ([docs](https://developers.cloudflare.com/fundamentals/oauth/create-an-oauth-client/)).
+   - Type: public client, Authorization Code with PKCE (no secret).
+   - Redirect URI: `https://sendmcp.<your-subdomain>.workers.dev/oauth/cloudflare/callback`.
+   - Scopes: the ones in `CF_OAUTH_SCOPES` in [`wrangler.jsonc`](wrangler.jsonc), listed in the table below.
+3. In the repo copy from step 1, put the client ID in `CF_OAUTH_CLIENT_ID` in `wrangler.jsonc` and
+   commit. Workers Builds redeploys the Worker.
+4. Open the Worker URL (`https://sendmcp.<your-subdomain>.workers.dev`) and click **Sign in with
    Cloudflare**. Pick the account the Worker runs in and approve what sendmcp asks for. sendmcp checks
    that this account runs the Worker, makes you the owner and creates a Cloudflare Access application
    that lets in your Cloudflare email only.
-3. Sign in to Access with the one-time code it emails you. The **Get started** page runs the setup
+5. Sign in to Access with the one-time code it emails you. The **Get started** page runs the setup
    checks and tells you what is missing, with a link to fix each one.
 
 The first sign-in has to use the workers.dev URL: that is how sendmcp proves the account owns it.
@@ -80,7 +87,7 @@ pnpm install
 pnpm build && pnpm run deploy
 ```
 
-`pnpm run deploy` applies the D1 migrations, then runs `wrangler deploy`. Use `pnpm run deploy`, not
+Set `CF_OAUTH_CLIENT_ID` in `wrangler.jsonc` first (step 2 above). `pnpm run deploy` applies the D1 migrations, then runs `wrangler deploy`. Use `pnpm run deploy`, not
 `pnpm deploy`, which is a different pnpm command.
 
 ## Use the API

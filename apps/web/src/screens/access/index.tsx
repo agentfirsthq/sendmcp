@@ -101,8 +101,17 @@ export function AccessScreen() {
 
         {access.data && !access.data.signInReady && (
           <Callout tone="bad">
-            This deploy has no <span className="mono">CF_OAUTH_CLIENT_ID</span>, so Cloudflare
-            sign-in is off. Set <span className="mono">CLOUDFLARE_API_TOKEN</span> instead.
+            Cloudflare sign-in is off. Create an OAuth client in your Cloudflare account (Manage
+            Account → OAuth clients) and put its ID in{' '}
+            <span className="mono">CF_OAUTH_CLIENT_ID</span> in{' '}
+            <span className="mono">wrangler.jsonc</span>.{' '}
+            <a
+              href="https://github.com/agentfirsthq/sendmcp#deploy"
+              target="_blank"
+              rel="noreferrer"
+            >
+              How
+            </a>
           </Callout>
         )}
         {error && <Callout tone="bad">{error}</Callout>}

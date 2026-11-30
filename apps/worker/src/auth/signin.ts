@@ -23,10 +23,10 @@ export const random = () => b64url(crypto.getRandomValues(new Uint8Array(32)));
 export const s256 = async (s: string) =>
   b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))));
 
-/** The registered redirect: this Worker's own callback, or the shared relay page. */
+/** The redirect registered on the OAuth client: this Worker's own callback unless CF_OAUTH_REDIRECT says otherwise. */
 const redirectUri = (c: Ctx) => c.env.CF_OAUTH_REDIRECT || new URL(CALLBACK, c.req.url).href;
 
-/** `state` tells the relay page where to forward the code; the nonce ties it to this browser. */
+/** `state` carries this Worker's origin (for a redirect page elsewhere) and a nonce that ties it to this browser. */
 export const encodeState = (origin: string, nonce: string) =>
   b64url(new TextEncoder().encode(JSON.stringify({ o: origin, n: nonce })));
 
@@ -79,7 +79,10 @@ async function ownerAccount(c: Ctx, token: string): Promise<string> {
 export const signinRoutes = new Hono<AppEnv>()
   .get('/start', async (c) => {
     if (!c.env.CF_OAUTH_CLIENT_ID)
-      return back(c, 'This deploy has no CF_OAUTH_CLIENT_ID, so Cloudflare sign-in is off.');
+      return back(
+        c,
+        'Cloudflare sign-in is off: create an OAuth client in your Cloudflare account and set CF_OAUTH_CLIENT_ID.',
+      );
     const verifier = random();
     const nonce = random();
     setCookie(c, COOKIE, `${nonce}.${verifier}`, {

@@ -32,13 +32,14 @@
   "vars": {
     "VERSION": "0.0.0-dev",
     "REPO": "agentfirsthq/sendmcp",
-    // "Sign in with Cloudflare": a public PKCE client, so nothing here is secret.
-    "CF_OAUTH_CLIENT_ID": "a30bc95eee325b61fed57ca6e6f90146",
-    // Space-separated, as registered on the client. offline_access returns a refresh token.
+    // "Sign in with Cloudflare" uses an OAuth client you create in your own Cloudflare account
+    // (Manage Account > OAuth clients): a public client with PKCE, the scopes below and the redirect URI
+    // https://sendmcp.<your-subdomain>.workers.dev/oauth/cloudflare/callback. Paste its client ID here.
+    // A public client has no secret, so this is safe to commit. Empty: sign-in is off.
+    "CF_OAUTH_CLIENT_ID": "",
+    // Space-separated, the same scopes as on the client. offline_access returns a refresh token.
     "CF_OAUTH_SCOPES": "user-details.read account-settings.read workers-scripts.metadata_read access-app.write access-policy.write access-acct.read zone.read dns.write email-sending.write email-routing-rule.write email-routing-address.write queues.write zone-settings.write offline_access",
-    // The client has a fixed redirect list, so every install goes through one relay page that forwards
-    // the code to its workers.dev origin. Empty: this Worker's own /oauth/cloudflare/callback, for an
-    // OAuth client of your own registered with that URL.
-    "CF_OAUTH_REDIRECT": "https://sendmcp.dev/oauth/callback"
+    // Empty: this Worker's own /oauth/cloudflare/callback. Set it only if your client redirects elsewhere.
+    "CF_OAUTH_REDIRECT": ""
   }
 }
