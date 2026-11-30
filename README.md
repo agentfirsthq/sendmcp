@@ -27,7 +27,7 @@
   <a href="#deploy"><b>Deploy</b></a> ·
   <a href="#use-the-api"><b>API</b></a> ·
   <a href="#use-it-from-your-agent"><b>MCP</b></a> ·
-  <a href="https://sendmcp.dev/blog"><b>Guides</b></a> ·
+  <a href="https://sendmcp.dev/blog/"><b>Guides</b></a> ·
   <a href="https://github.com/agentfirsthq/sendmcp/releases"><b>Releases</b></a>
 </p>
 
@@ -54,7 +54,7 @@ domain, and an app that already uses the Resend SDK only needs a new base URL.
 
 ## Features
 
-|                     |                                                                                         |
+| Feature             | What you get                                                                            |
 | ------------------- | --------------------------------------------------------------------------------------- |
 | **Sending**         | single and batch sends (up to 100), scheduled sends, cancel, idempotency keys, test keys |
 | **Domains**         | add in the dashboard or with `POST /domains`; Cloudflare writes DKIM, SPF and DMARC      |
